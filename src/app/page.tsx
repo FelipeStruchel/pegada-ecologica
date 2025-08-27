@@ -1,103 +1,265 @@
-import Image from "next/image";
+'use client';
+
+// Forçar renderização dinâmica
+export const dynamic = 'force-dynamic';
+
+import {
+  Container,
+  Typography,
+  Button,
+  Box,
+  Card,
+  CardContent,
+  Grid,
+} from '@mui/material';
+import {
+  EmojiNature,
+  Assessment,
+  TipsAndUpdates,
+  Public,
+} from '@mui/icons-material';
+import { useRouter } from 'next/navigation';
+import { recuperarUltimoResultado } from '../utils/localStorage';
+import { useEffect, useState } from 'react';
+import { ResultadoCalculoRetorno } from '../tipoRetorno/ResultadoCalculoRetorno';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const router = useRouter();
+  const [ultimoResultado, setUltimoResultado] = useState<ResultadoCalculoRetorno | null>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  useEffect(() => {
+    const resultado = recuperarUltimoResultado();
+    setUltimoResultado(resultado);
+  }, []);
+
+  const handleComecar = () => {
+    router.push('/questionario');
+  };
+
+  const handleVerUltimoResultado = () => {
+    router.push('/resultado');
+  };
+
+  const features = [
+    {
+      icon: <Assessment color="primary" sx={{ fontSize: 40 }} />,
+      title: 'Calcule sua Pegada',
+      description: 'Responda perguntas sobre transporte, energia, alimentação e água para descobrir seu impacto ambiental.',
+    },
+    {
+      icon: <Public color="secondary" sx={{ fontSize: 40 }} />,
+      title: 'Quantos Planetas?',
+      description: 'Descubra quantos planetas Terra seriam necessários se todos vivessem como você.',
+    },
+    {
+      icon: <TipsAndUpdates color="primary" sx={{ fontSize: 40 }} />,
+      title: 'Dicas Personalizadas',
+      description: 'Receba sugestões específicas para reduzir sua pegada ecológica de forma prática.',
+    },
+  ];
+
+  return (
+    <Box className="bg-gradient-eco min-h-screen">
+      <Container maxWidth="lg">
+        <Box
+          sx={{
+            py: { xs: 4, md: 8 },
+            textAlign: 'center',
+          }}
+        >
+          {/* Hero Section */}
+          <Box sx={{ mb: { xs: 6, md: 10 } }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: 3,
+              }}
+            >
+              <EmojiNature 
+                sx={{ 
+                  fontSize: { xs: 60, md: 80 }, 
+                  color: 'primary.main',
+                  mr: 2 
+                }} 
+              />
+              <Typography
+                variant="h1"
+                component="h1"
+                sx={{
+                  fontWeight: 700,
+                  background: 'linear-gradient(45deg, #2e7d32 30%, #4caf50 90%)',
+                  backgroundClip: 'text',
+                  textFillColor: 'transparent',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}
+              >
+                Pegada Ecológica
+              </Typography>
+            </Box>
+
+            <Typography
+              variant="h4"
+              component="h2"
+              color="text.secondary"
+              sx={{ mb: 4, maxWidth: 800, mx: 'auto', lineHeight: 1.4 }}
+            >
+              Descubra seu impacto no meio ambiente e receba dicas personalizadas
+              para um estilo de vida mais sustentável
+            </Typography>
+
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 2,
+                justifyContent: 'center',
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: 'center',
+                maxWidth: 500,
+                mx: 'auto',
+              }}
+            >
+              <Button
+                variant="contained"
+                size="large"
+                onClick={handleComecar}
+                startIcon={<EmojiNature />}
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontSize: '1.1rem',
+                  minWidth: { xs: '100%', sm: 'auto' },
+                }}
+                aria-label="Iniciar calculadora de pegada ecológica"
+              >
+                Começar Agora
+              </Button>
+
+              {ultimoResultado && (
+                <Button
+                  variant="outlined"
+                  size="large"
+                  onClick={handleVerUltimoResultado}
+                  sx={{
+                    px: 4,
+                    py: 1.5,
+                    fontSize: '1rem',
+                    minWidth: { xs: '100%', sm: 'auto' },
+                  }}
+                  aria-label="Ver último resultado calculado"
+                >
+                  Ver Último Resultado
+                </Button>
+              )}
+            </Box>
+          </Box>
+
+          {/* Features Section */}
+          <Box sx={{ mb: { xs: 6, md: 8 } }}>
+            <Typography
+              variant="h4"
+              component="h2"
+              sx={{ mb: 4, color: 'text.primary', fontWeight: 600 }}
+            >
+              Como Funciona
+            </Typography>
+
+            <Grid container spacing={4}>
+              {features.map((feature, index) => (
+                <Grid size={{ xs: 12, md: 4 }} key={index}>
+                  <Card
+                    sx={{
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      transition: 'transform 0.2s ease-in-out',
+                      '&:hover': {
+                        transform: 'translateY(-4px)',
+                      },
+                    }}
+                  >
+                    <CardContent
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                        p: 3,
+                        flexGrow: 1,
+                      }}
+                    >
+                      <Box sx={{ mb: 2 }}>{feature.icon}</Box>
+                      <Typography
+                        variant="h6"
+                        component="h3"
+                        sx={{ mb: 2, fontWeight: 600 }}
+                      >
+                        {feature.title}
+                      </Typography>
+                      <Typography
+                        variant="body1"
+                        color="text.secondary"
+                        sx={{ lineHeight: 1.6 }}
+                      >
+                        {feature.description}
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
+
+          {/* Stats Section */}
+          <Box
+            sx={{
+              background: 'linear-gradient(135deg, #2e7d32 0%, #4caf50 100%)',
+              borderRadius: 2,
+              p: { xs: 3, md: 4 },
+              color: 'white',
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+            <Typography
+              variant="h5"
+              component="h2"
+              sx={{ mb: 3, fontWeight: 600 }}
+            >
+              Por que isso importa?
+            </Typography>
+            
+            <Grid container spacing={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+                  1.7
+                </Typography>
+                <Typography variant="body1">
+                  Planetas Terra seriam necessários se todos vivessem como a média mundial
+                </Typography>
+              </Grid>
+              
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+                  70%
+                </Typography>
+                <Typography variant="body1">
+                  Da pegada ecológica vem das escolhas individuais do dia a dia
+                </Typography>
+              </Grid>
+              
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+                  50%
+                </Typography>
+                <Typography variant="body1">
+                  De redução possível com mudanças simples de hábitos
+                </Typography>
+              </Grid>
+            </Grid>
+          </Box>
+        </Box>
+      </Container>
+    </Box>
   );
 }
